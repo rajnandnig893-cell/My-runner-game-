@@ -1,0 +1,535 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DJ Alok Runner PRO</title>
+
+<style>
+*{box-sizing:border-box}
+
+body{
+ margin:0;
+ background:#101629;
+ color:white;
+ font-family:Arial,sans-serif;
+ text-align:center;
+}
+
+h1{
+ color:#ffc400;
+ text-shadow:0 0 12px orange;
+ margin:18px 0;
+}
+
+#logo{
+ display:inline-block;
+ padding:10px 20px;
+ border:2px solid #ffc400;
+ border-radius:15px;
+ background:linear-gradient(135deg,#182c52,#050914);
+ box-shadow:0 0 18px #ffc400;
+}
+
+#hud{
+ display:flex;
+ justify-content:space-around;
+ flex-wrap:wrap;
+ gap:10px;
+ padding:12px 5px;
+ font-size:16px;
+ font-weight:bold;
+}
+
+#game{
+ width:95%;
+ max-width:800px;
+ height:400px;
+ margin:auto;
+ position:relative;
+ overflow:hidden;
+ border:3px solid #ffc400;
+ border-radius:12px;
+ background:linear-gradient(#52b5f5 0%,#c9eaff 65%,#586c3b 65%);
+ touch-action:manipulation;
+}
+
+#ground{
+ position:absolute;
+ bottom:0;
+ height:100px;
+ width:100%;
+ background:#484b38;
+ border-top:7px solid #c5a46a;
+}
+
+#player{
+ position:absolute;
+ left:65px;
+ bottom:100px;
+ width:65px;
+ height:105px;
+ z-index:5;
+}
+
+#player svg{width:100%;height:100%}
+
+.run{animation:run .2s infinite alternate}
+
+@keyframes run{
+ from{transform:rotate(-8deg)}
+ to{transform:rotate(8deg)}
+}
+
+.obstacle{
+ position:absolute;
+ bottom:100px;
+ width:40px;
+ height:48px;
+ background:#a45a2b;
+ border:4px solid #63351d;
+ border-radius:5px;
+}
+
+.diamond{
+ position:absolute;
+ bottom:125px;
+ font-size:32px;
+ filter:drop-shadow(0 0 10px cyan);
+}
+
+#message{
+ position:absolute;
+ top:30%;
+ width:100%;
+ color:#101629;
+ font-size:23px;
+ font-weight:bold;
+ z-index:10;
+ padding:10px;
+}
+
+button{
+ padding:13px 17px;
+ margin:7px 3px;
+ border:0;
+ border-radius:10px;
+ background:#ffc400;
+ color:black;
+ font-weight:bold;
+ font-size:15px;
+}
+
+#jumpBtn{background:#00cfff}
+#pauseBtn{background:#b78cff}
+#soundBtn{background:#7cff9c}
+
+.info{color:#00d9ff;font-weight:bold}
+
+#instructions{
+ color:#b8c7e8;
+ font-size:14px;
+}
+
+</style>
+</head>
+
+<body>
+
+<div id="logo">
+<h1>🔥 DJ ALOK RUNNER 🔥</h1>
+<p style="color:#00d9ff;margin:0">PRO EDITION</p>
+</div>
+
+<div id="hud">
+ <span>🏆 Score: <span id="score">0</span></span>
+ <span>💎 Diamonds: <span id="diamonds">0</span></span>
+ <span>❤️ Lives: <span id="lives">3</span></span>
+ <span>🥇 Best: <span id="best">0</span></span>
+</div>
+
+<div id="game">
+
+<div id="ground"></div>
+
+<div id="player">
+<svg viewBox="0 0 65 105">
+
+<g class="run">
+<path d="M24 68 L15 89 L5 98 L21 101 L34 83"
+fill="#202638" stroke="#111" stroke-width="3"/>
+<path d="M40 68 L47 88 L58 96 L45 101 L32 84"
+fill="#202638" stroke="#111" stroke-width="3"/>
+</g>
+
+<path d="M4 96 L21 96 L21 102 L4 102Z" fill="#ffc400"/>
+<path d="M43 96 L59 96 L62 102 L44 102Z" fill="#ffc400"/>
+
+<path d="M19 35 L46 35 L55 72 L12 72Z"
+fill="#17283e" stroke="#ffc400" stroke-width="2"/>
+
+<path d="M31 36 L33 69 M20 45 L28 49"
+stroke="#ffc400" stroke-width="3" fill="none"/>
+
+<path d="M20 39 L7 55 L14 62 L28 48"
+stroke="#17283e" stroke-width="9" fill="none"
+stroke-linecap="round"/>
+
+<path d="M44 39 L57 49 L50 59 L39 47"
+stroke="#17283e" stroke-width="9" fill="none"
+stroke-linecap="round"/>
+
+<rect x="27" y="25" width="12" height="13" fill="#bd805c"/>
+<ellipse cx="33" cy="21" rx="15" ry="18" fill="#c98b67"/>
+
+<path d="M18 19 Q12 0 29 5 Q46 -4 49 17
+L42 12 L37 7 L29 13 L22 10Z" fill="#171717"/>
+
+<rect x="18" y="17" width="13" height="7" rx="2" fill="#050505"/>
+<rect x="34" y="17" width="13" height="7" rx="2" fill="#050505"/>
+<path d="M31 20 L34 20" stroke="black" stroke-width="3"/>
+
+</svg>
+</div>
+
+<div id="message">READY TO RUN?</div>
+
+</div>
+
+<div>
+<button onclick="startGame()">▶ START</button>
+<button id="jumpBtn" onclick="jump()">⬆ JUMP</button>
+<button id="pauseBtn" onclick="togglePause()">⏸ PAUSE</button>
+<button id="soundBtn" onclick="toggleSound()">🔊 SOUND ON</button>
+<button onclick="startGame()">🔄 RESTART</button>
+</div>
+
+<p class="info">💎 DIAMOND COLLECTION</p>
+<p>Collect Diamonds & Increase Your Score!</p>
+<p id="instructions">Tap screen or press SPACE to jump.</p>
+
+<script>
+
+const game=document.getElementById("game");
+const player=document.getElementById("player");
+const message=document.getElementById("message");
+
+let running=false;
+let paused=false;
+let jumping=false;
+let y=0;
+let velocity=0;
+
+let score=0;
+let diamonds=0;
+let lives=3;
+
+let speed=5;
+let obstacles=[];
+let gems=[];
+
+let frame=0;
+let gemTimer=0;
+let lastTime=0;
+let animation;
+
+let soundOn=true;
+let audioContext=null;
+
+let best=Number(localStorage.getItem("runnerBest")||0);
+
+document.getElementById("best").innerText=best;
+
+function playSound(freq=500,duration=0.12){
+ if(!soundOn)return;
+
+ try{
+  audioContext=audioContext||new (window.AudioContext||window.webkitAudioContext)();
+
+  if(audioContext.state==="suspended")audioContext.resume();
+
+  const osc=audioContext.createOscillator();
+  const gain=audioContext.createGain();
+
+  osc.connect(gain);
+  gain.connect(audioContext.destination);
+
+  osc.frequency.value=freq;
+  gain.gain.value=0.08;
+
+  osc.start();
+  osc.stop(audioContext.currentTime+duration);
+ }catch(e){}
+}
+
+function toggleSound(){
+ soundOn=!soundOn;
+
+ document.getElementById("soundBtn").innerText=
+ soundOn?"🔊 SOUND ON":"🔇 SOUND OFF";
+
+ if(soundOn)playSound();
+}
+
+function updateHUD(){
+ document.getElementById("score").innerText=score;
+ document.getElementById("diamonds").innerText=diamonds;
+ document.getElementById("lives").innerText="❤️".repeat(lives);
+ document.getElementById("best").innerText=best;
+}
+
+function saveBest(){
+ if(score>best){
+  best=score;
+  localStorage.setItem("runnerBest",best);
+ }
+}
+
+function clearObjects(){
+ obstacles.forEach(o=>o.remove());
+ gems.forEach(d=>d.remove());
+ obstacles=[];
+ gems=[];
+}
+
+function startGame(){
+
+ cancelAnimationFrame(animation);
+
+ clearObjects();
+
+ score=0;
+ diamonds=0;
+ lives=3;
+ speed=5;
+ frame=0;
+ gemTimer=0;
+ y=0;
+ velocity=0;
+ jumping=false;
+ paused=false;
+
+ player.style.bottom="100px";
+ player.classList.add("run");
+
+ message.style.display="none";
+
+ document.getElementById("pauseBtn").innerText="⏸ PAUSE";
+
+ updateHUD();
+
+ running=true;
+ lastTime=0;
+
+ playSound(600);
+
+ animation=requestAnimationFrame(loop);
+}
+
+function jump(){
+ if(!running||paused||jumping)return;
+
+ jumping=true;
+ velocity=13;
+
+ playSound(700);
+}
+
+function togglePause(){
+
+ if(!running)return;
+
+ paused=!paused;
+
+ if(paused){
+  cancelAnimationFrame(animation);
+  message.innerHTML="⏸ GAME PAUSED";
+  message.style.display="block";
+  player.classList.remove("run");
+  document.getElementById("pauseBtn").innerText="▶ RESUME";
+ }else{
+  message.style.display="none";
+  player.classList.add("run");
+  document.getElementById("pauseBtn").innerText="⏸ PAUSE";
+  lastTime=0;
+  animation=requestAnimationFrame(loop);
+ }
+}
+
+document.addEventListener("keydown",e=>{
+
+ if(e.code==="Space"||e.code==="ArrowUp"){
+  e.preventDefault();
+  jump();
+ }
+
+ if(e.code==="KeyP"){
+  togglePause();
+ }
+
+});
+
+game.addEventListener("pointerdown",jump);
+
+function createObstacle(){
+
+ const o=document.createElement("div");
+ o.className="obstacle";
+ o.style.left=game.clientWidth+"px";
+
+ game.appendChild(o);
+ obstacles.push(o);
+}
+
+function createDiamond(){
+
+ const d=document.createElement("div");
+ d.className="diamond";
+ d.innerText="💎";
+ d.style.left=game.clientWidth+"px";
+
+ game.appendChild(d);
+ gems.push(d);
+}
+
+function loop(time){
+
+ if(!running||paused)return;
+
+ let dt=Math.min((time-lastTime)/16.67||1,2);
+ lastTime=time;
+
+ frame+=dt;
+ gemTimer+=dt;
+
+ // Jump physics
+
+ if(jumping){
+
+  y+=velocity*dt;
+  velocity-=0.7*dt;
+
+  if(y<=0){
+   y=0;
+   jumping=false;
+  }
+ }
+
+ player.style.bottom=(100+y)+"px";
+
+ // Spawn obstacles
+
+ if(frame>Math.max(48,95-speed*3)){
+  createObstacle();
+  frame=0;
+ }
+
+ // Spawn diamonds
+
+ if(gemTimer>110){
+  createDiamond();
+  gemTimer=0;
+ }
+
+ // Move obstacles
+
+ for(let i=obstacles.length-1;i>=0;i--){
+
+  let o=obstacles[i];
+
+  let x=parseFloat(o.style.left)-speed*dt;
+  o.style.left=x+"px";
+
+  // Collision detection
+
+  if(x<115&&x>20&&y<43){
+
+   o.remove();
+   obstacles.splice(i,1);
+
+   lives--;
+   playSound(150,0.25);
+   updateHUD();
+
+   if(lives<=0){
+    endGame();
+    return;
+   }
+  }
+
+  if(x<-50){
+   o.remove();
+   obstacles.splice(i,1);
+   score+=1;
+  }
+ }
+
+ // Move and collect diamonds
+
+ for(let i=gems.length-1;i>=0;i--){
+
+  let d=gems[i];
+
+  let x=parseFloat(d.style.left)-speed*dt;
+  d.style.left=x+"px";
+
+  if(x<125&&x>25&&y<125){
+
+   diamonds++;
+   score+=10;
+
+   playSound(900);
+
+   d.remove();
+   gems.splice(i,1);
+
+   continue;
+  }
+
+  if(x<-50){
+   d.remove();
+   gems.splice(i,1);
+  }
+ }
+
+ // Difficulty increases slowly
+
+ speed=Math.min(speed+0.001*dt,12);
+
+ saveBest();
+ updateHUD();
+
+ animation=requestAnimationFrame(loop);
+}
+
+function endGame(){
+
+ running=false;
+ paused=false;
+
+ cancelAnimationFrame(animation);
+
+ player.classList.remove("run");
+
+ saveBest();
+ updateHUD();
+
+ message.innerHTML=
+ "💥 GAME OVER!<br><br>"+
+ "🏆 Score: "+score+
+ "<br>💎 Diamonds: "+diamonds+
+ "<br>🥇 Best: "+best+
+ "<br><br>PRESS RESTART TO PLAY AGAIN";
+
+ message.style.display="block";
+
+ playSound(200,0.4);
+
+ document.getElementById("pauseBtn").innerText="⏸ PAUSE";
+}
+
+</script>
+
+</body>
+</html>
