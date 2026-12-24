@@ -1,0 +1,380 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DJ Alok Runner</title>
+
+<style>
+* { box-sizing:border-box; }
+
+body {
+  margin:0;
+  background:#101629;
+  color:white;
+  font-family:Arial;
+  text-align:center;
+}
+
+h1 {color:#ffc400;}
+
+#hud {
+  display:flex;
+  justify-content:space-around;
+  font-size:19px;
+  padding:10px;
+  font-weight:bold;
+}
+
+#game {
+  width:95%;
+  max-width:800px;
+  height:400px;
+  margin:auto;
+  position:relative;
+  overflow:hidden;
+  border:3px solid #ffc400;
+  border-radius:12px;
+  background:linear-gradient(#52b5f5 0%,#c9eaff 65%,#586c3b 65%);
+  touch-action:manipulation;
+}
+
+#ground {
+  position:absolute;
+  bottom:0;
+  height:100px;
+  width:100%;
+  background:#484b38;
+  border-top:7px solid #c5a46a;
+}
+
+#player {
+  position:absolute;
+  left:65px;
+  bottom:100px;
+  width:65px;
+  height:105px;
+  z-index:5;
+}
+
+#player svg {
+  width:100%;
+  height:100%;
+}
+
+.run {
+  animation:run .2s infinite alternate;
+}
+
+@keyframes run {
+  from {transform:rotate(-8deg);}
+  to {transform:rotate(8deg);}
+}
+
+.obstacle {
+  position:absolute;
+  bottom:100px;
+  width:40px;
+  height:48px;
+  background:#a45a2b;
+  border:4px solid #63351d;
+  border-radius:5px;
+}
+
+.diamond {
+  position:absolute;
+  bottom:125px;
+  font-size:32px;
+  filter:drop-shadow(0 0 10px cyan);
+}
+
+#message {
+  position:absolute;
+  top:35%;
+  width:100%;
+  color:#101629;
+  font-size:25px;
+  font-weight:bold;
+  z-index:10;
+}
+
+button {
+  padding:14px 25px;
+  margin:12px 5px;
+  border:0;
+  border-radius:10px;
+  background:#ffc400;
+  color:black;
+  font-weight:bold;
+  font-size:18px;
+}
+
+#jumpBtn {
+  background:#00cfff;
+}
+
+.info {
+  color:#00d9ff;
+  font-weight:bold;
+}
+</style>
+</head>
+
+<body>
+
+<h1>🔥 DJ ALOK RUNNER</h1>
+
+<div id="hud">
+  <span>🏆 Score: <span id="score">0</span></span>
+  <span>💎 Diamonds: <span id="diamonds">0</span></span>
+</div>
+
+<div id="game">
+
+<div id="ground"></div>
+
+<!-- DJ ALOK INSPIRED CHARACTER -->
+<div id="player">
+<svg viewBox="0 0 65 105">
+
+<!-- Legs -->
+<g class="run">
+<path d="M24 68 L15 89 L5 98 L21 101 L34 83"
+fill="#202638" stroke="#111" stroke-width="3"/>
+<path d="M40 68 L47 88 L58 96 L45 101 L32 84"
+fill="#202638" stroke="#111" stroke-width="3"/>
+</g>
+
+<!-- Shoes -->
+<path d="M4 96 L21 96 L21 102 L4 102Z" fill="#ffc400"/>
+<path d="M43 96 L59 96 L62 102 L44 102Z" fill="#ffc400"/>
+
+<!-- Body -->
+<path d="M19 35 L46 35 L55 72 L12 72Z"
+fill="#17283e" stroke="#ffc400" stroke-width="2"/>
+
+<!-- Jacket design -->
+<path d="M31 36 L33 69 M20 45 L28 49"
+stroke="#ffc400" stroke-width="3" fill="none"/>
+
+<!-- Arms -->
+<path d="M20 39 L7 55 L14 62 L28 48"
+stroke="#17283e" stroke-width="9" fill="none"
+stroke-linecap="round"/>
+
+<path d="M44 39 L57 49 L50 59 L39 47"
+stroke="#17283e" stroke-width="9" fill="none"
+stroke-linecap="round"/>
+
+<!-- Neck -->
+<rect x="27" y="25" width="12" height="13" fill="#bd805c"/>
+
+<!-- Face -->
+<ellipse cx="33" cy="21" rx="15" ry="18" fill="#c98b67"/>
+
+<!-- Hair -->
+<path d="M18 19 Q12 0 29 5 Q46 -4 49 17
+L42 12 L37 7 L29 13 L22 10Z" fill="#171717"/>
+
+<!-- Sunglasses -->
+<rect x="18" y="17" width="13" height="7" rx="2" fill="#050505"/>
+<rect x="34" y="17" width="13" height="7" rx="2" fill="#050505"/>
+<path d="M31 20 L34 20" stroke="black" stroke-width="3"/>
+
+</svg>
+</div>
+
+<div id="message">READY TO RUN?</div>
+
+</div>
+
+<button onclick="startGame()">▶ START GAME</button>
+<button id="jumpBtn" onclick="jump()">⬆ JUMP</button>
+
+<p class="info">💎 DIAMOND COLLECTION</p>
+<p>Collect Diamonds & Increase Your Score!</p>
+<p>Tap the game screen or press SPACE to jump.</p>
+
+<script>
+
+const game = document.getElementById("game");
+const player = document.getElementById("player");
+const message = document.getElementById("message");
+
+let running = false;
+let jumping = false;
+let y = 0;
+let velocity = 0;
+let score = 0;
+let diamonds = 0;
+let speed = 5;
+let obstacles = [];
+let gems = [];
+let frame = 0;
+let lastTime = 0;
+let animation;
+
+function startGame() {
+
+ cancelAnimationFrame(animation);
+
+ obstacles.forEach(o => o.remove());
+ gems.forEach(d => d.remove());
+
+ obstacles = [];
+ gems = [];
+
+ score = 0;
+ diamonds = 0;
+ speed = 5;
+ frame = 0;
+ y = 0;
+ velocity = 0;
+ jumping = false;
+
+ player.style.bottom = "100px";
+
+ document.getElementById("score").innerText = 0;
+ document.getElementById("diamonds").innerText = 0;
+
+ message.style.display = "none";
+
+ running = true;
+ lastTime = 0;
+
+ animation = requestAnimationFrame(loop);
+}
+
+function jump() {
+ if(!running || jumping) return;
+
+ jumping = true;
+ velocity = 13;
+}
+
+document.addEventListener("keydown", e => {
+ if(e.code === "Space" || e.code === "ArrowUp") {
+  e.preventDefault();
+  jump();
+ }
+});
+
+game.addEventListener("pointerdown", jump);
+
+function createObstacle() {
+ const o = document.createElement("div");
+ o.className = "obstacle";
+ o.style.left = game.clientWidth + "px";
+ game.appendChild(o);
+ obstacles.push(o);
+}
+
+function createDiamond() {
+ const d = document.createElement("div");
+ d.className = "diamond";
+ d.innerText = "💎";
+ d.style.left = game.clientWidth + "px";
+ game.appendChild(d);
+ gems.push(d);
+}
+
+function loop(time) {
+
+ if(!running) return;
+
+ let dt = Math.min((time-lastTime)/16.67 || 1, 2);
+ lastTime = time;
+
+ frame += dt;
+
+ // Jump physics
+ if(jumping) {
+  y += velocity * dt;
+  velocity -= 0.7 * dt;
+
+  if(y <= 0) {
+   y = 0;
+   jumping = false;
+  }
+ }
+
+ player.style.bottom = (100+y)+"px";
+
+ // Spawn objects
+ if(frame > 95) {
+  createObstacle();
+  frame = 0;
+ }
+
+ if(Math.floor(time/1000) !== Math.floor((time-dt*16.67)/1000)) {
+  if(Math.random() < 0.8) createDiamond();
+ }
+
+ // Obstacles
+ for(let i=obstacles.length-1;i>=0;i--) {
+
+  let o = obstacles[i];
+  let x = parseFloat(o.style.left)-speed*dt;
+  o.style.left = x+"px";
+
+  if(x < 112 && x > 20 && y < 43) {
+   endGame();
+   return;
+  }
+
+  if(x < -50) {
+   o.remove();
+   obstacles.splice(i,1);
+   score++;
+  }
+ }
+
+ // Diamonds
+ for(let i=gems.length-1;i>=0;i--) {
+
+  let d = gems[i];
+  let x = parseFloat(d.style.left)-speed*dt;
+  d.style.left = x+"px";
+
+  // Diamond collection
+  if(x < 125 && x > 25) {
+   diamonds++;
+   score += 10;
+   d.remove();
+   gems.splice(i,1);
+   continue;
+  }
+
+  if(x < -50) {
+   d.remove();
+   gems.splice(i,1);
+  }
+ }
+
+ speed += 0.001*dt;
+
+ document.getElementById("score").innerText = score;
+ document.getElementById("diamonds").innerText = diamonds;
+
+ animation = requestAnimationFrame(loop);
+}
+
+function endGame() {
+
+ running = false;
+ cancelAnimationFrame(animation);
+
+ message.innerHTML =
+ "💥 GAME OVER!<br><br>"+
+ "🏆 Score: "+score+
+ "<br>💎 Diamonds: "+diamonds+
+ "<br><br>PRESS START TO PLAY AGAIN";
+
+ message.style.display = "block";
+}
+
+</script>
+
+</body>
+</html>
